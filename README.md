@@ -31,23 +31,44 @@ Foto disimpan sebagai JPEG terkompresi di Firestore (koleksi `observationPhotos`
 sinkronisasi offline ditangani sepenuhnya oleh Firestore dan aplikasi tetap berjalan pada paket gratis
 (Spark) — Cloud Storage for Firebase kini memerlukan paket Blaze.
 
-## Menyiapkan Firebase
+## Menyiapkan Firebase (sekali saja)
 
-1. Buat proyek di [Firebase Console](https://console.firebase.google.com) → tambahkan **Web App**.
-2. **Authentication → Sign-in method → Google → Enable**. Di *Settings → Authorized domains*, tambahkan domain tempat aplikasi di-hosting.
-3. **Firestore Database → Create database** (mode produksi).
-4. Salin `.env.example` menjadi `.env` lalu isi nilai `VITE_FIREBASE_*` dari *Project settings → Your apps*.
-5. Ganti `GANTI-DENGAN-PROJECT-ID-ANDA` di `.firebaserc` dengan Project ID Anda, lalu deploy aturan keamanan & indeks:
+1. Buka [Firebase Console](https://console.firebase.google.com) → **Add project** (mis. `klikshot`). Google Analytics boleh dimatikan.
+2. **Build → Authentication → Get started → Sign-in method → Google → Enable** (pilih email dukungan) → Save.
+3. **Build → Firestore Database → Create database** → lokasi `asia-southeast2 (Jakarta)` → mode **production**.
+4. **Build → Hosting → Get started** → klik *Next* sampai selesai (cukup untuk membuat situs default; perintah CLI di wizard tidak perlu dijalankan).
+5. **Project settings (⚙️) → General → Your apps → ikon Web `</>`** → daftarkan aplikasi “Klikshot”. Catat nilai `projectId`, `apiKey`, `appId`, dan `messagingSenderId` dari konfigurasi yang ditampilkan.
+6. **Project settings → Service accounts → Generate new private key** → file JSON terunduh. Simpan baik-baik, jangan di-commit.
+7. Beri izin deploy ke service account tersebut: buka [Google Cloud Console → IAM](https://console.cloud.google.com/iam-admin/iam), pilih proyek yang sama, klik ✏️ pada `firebase-adminsdk-…@<project-id>.iam.gserviceaccount.com`, lalu tambahkan peran **Firebase Admin** dan **Service Usage Consumer** → Save.
 
-```bash
-npx firebase login
-```
+## Deploy otomatis (GitHub Actions)
 
-```bash
-npx firebase deploy --only firestore
-```
+Workflow `.github/workflows/firebase-deploy.yml` berjalan pada setiap push ke `main` (dan bisa dijalankan manual dari tab **Actions**):
 
-## Menjalankan
+1. **Tes** — cek tipe, unit test, dan tes end-to-end memakai Firebase Emulator.
+2. **Deploy** — build aplikasi dengan konfigurasi Firebase Anda lalu `firebase deploy --only hosting,firestore` (Hosting + aturan keamanan + indeks Firestore).
+
+Isi di GitHub: **repo → Settings → Secrets and variables → Actions**
+
+| Jenis | Nama | Isi |
+|---|---|---|
+| Secret | `FIREBASE_SERVICE_ACCOUNT` | Seluruh isi file JSON dari langkah 6 |
+| Variable | `FIREBASE_PROJECT_ID` | `projectId` |
+| Variable | `FIREBASE_API_KEY` | `apiKey` |
+| Variable | `FIREBASE_APP_ID` | `appId` |
+| Variable | `FIREBASE_MESSAGING_SENDER_ID` | `messagingSenderId` (opsional) |
+| Variable | `APP_URL` | URL publik untuk teks berbagi (opsional, bawaan `https://<project-id>.web.app`) |
+
+Konfigurasi Web Firebase (`apiKey` dkk.) memang bersifat publik dan aman disimpan sebagai *Variable*; keamanan
+data dijaga oleh `firestore.rules`. Hanya service account yang wajib disimpan sebagai *Secret*.
+
+Selama secret/variable belum lengkap, langkah deploy dilewati dengan peringatan (tes tetap berjalan). Setelah
+semuanya diisi, buka tab **Actions → Deploy ke Firebase → Run workflow**. Aplikasi akan tersedia di
+`https://<project-id>.web.app`.
+
+## Menjalankan secara lokal
+
+Salin `.env.example` menjadi `.env`, isi `VITE_FIREBASE_*`, lalu:
 
 ```bash
 npm install
@@ -57,13 +78,15 @@ npm install
 npm run dev
 ```
 
-Build & deploy ke Firebase Hosting (HTTPS wajib untuk kamera, GPS, dan service worker):
+Deploy manual dari komputer sendiri (alternatif GitHub Actions). Ganti `PROJECT_ID`:
 
 ```bash
-npm run build && npx firebase deploy --only hosting
+npx firebase login
 ```
 
-`dist/` juga dapat di-hosting di layanan statis lain (Vercel, Netlify) dengan rewrite SPA ke `index.html`.
+```bash
+npm run build && npx firebase deploy --only hosting,firestore --project PROJECT_ID
+```
 
 ## Pengujian
 

@@ -1,0 +1,101 @@
+name: Deploy ke Firebase
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Tes (unit + end-to-end emulator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - name: Cek tipe TypeScript
+        run: npx tsc --noEmit -p .
+      - name: Unit test
+        run: npm test
+      - name: Pasang Chromium untuk Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Tes end-to-end (Firebase Emulator)
+        run: npx firebase emulators:exec --only auth,firestore --project demo-klikshot "npm run seed:emulator && npm run e2e"
+
+  deploy:
+    name: Build & deploy ke Firebase Hosting
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+    steps:
+      - name: Cek konfigurasi di GitHub
+        id: cfg
+        env:
+          SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          API_KEY: ${{ vars.FIREBASE_API_KEY }}
+          APP_ID: ${{ vars.FIREBASE_APP_ID }}
+        run: |
+          missing=""
+          [ -n "$SERVICE_ACCOUNT" ] || missing="$missing secret:FIREBASE_SERVICE_ACCOUNT"
+          [ -n "$PROJECT_ID" ] || missing="$missing variable:FIREBASE_PROJECT_ID"
+          [ -n "$API_KEY" ] || missing="$missing variable:FIREBASE_API_KEY"
+          [ -n "$APP_ID" ] || missing="$missing variable:FIREBASE_APP_ID"
+          if [ -n "$missing" ]; then
+            echo "::warning title=Deploy dilewati::Belum diatur di Settings → Secrets and variables → Actions:$missing. Lihat README bagian Deploy."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ready == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.cfg.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        if: steps.cfg.outputs.ready == 'true'
+
+      - name: Build
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_API_KEY: ${{ vars.FIREBASE_API_KEY }}
+          VITE_FIREBASE_APP_ID: ${{ vars.FIREBASE_APP_ID }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.FIREBASE_AUTH_DOMAIN || format('{0}.firebaseapp.com', vars.FIREBASE_PROJECT_ID) }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.FIREBASE_STORAGE_BUCKET }}
+          VITE_APP_URL: ${{ vars.APP_URL || format('https://{0}.web.app', vars.FIREBASE_PROJECT_ID) }}
+        run: npm run build
+
+      - name: Deploy Hosting + aturan & indeks Firestore
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          key="$RUNNER_TEMP/firebase-sa.json"
+          printf '%s' "$SERVICE_ACCOUNT" > "$key"
+          trap 'rm -f "$key"' EXIT
+          GOOGLE_APPLICATION_CREDENTIALS="$key" npx firebase deploy --only hosting,firestore --project "$PROJECT_ID" --non-interactive
+          echo "### Klikshot ter-deploy 🚀" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://$PROJECT_ID.web.app" >> "$GITHUB_STEP_SUMMARY"

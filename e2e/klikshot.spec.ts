@@ -130,7 +130,20 @@ test('alur lengkap: daftar, potret, offline, sinkron, peta, dasbor, ekspor, bagi
   await expect(page.getByRole('link', { name: 'X' })).toHaveAttribute('href', /twitter\.com\/intent\/tweet/)
   await page.getByRole('button', { name: 'Tutup' }).click()
 
-  // 9. Aplikasi tetap terbuka saat dimuat ulang tanpa internet (service worker + cache Firestore)
+  // 9. Dropdown jenis: filter kawasan TN Gunung Gede Pangrango
+  await nav(page, 'Potret')
+  await page.getByTestId('species-picker').click()
+  await page.getByRole('button', { name: /TN Gede Pangrango/ }).click()
+  await expect(page.getByRole('option', { name: /Komodo/ })).toHaveCount(0)
+  await expect(page.getByRole('listbox', { name: 'Daftar jenis' }).getByRole('option')).toHaveCount(28)
+  await page.getByRole('option', { name: /Kodok Merah/ }).click()
+  await expect(page.getByTestId('taxon-class')).toHaveText('Amphibia')
+  await expect(page.getByTestId('taxon-order')).toHaveText('Anura')
+  await expect(page.getByTestId('taxon-family')).toHaveText('Bufonidae')
+  await expect(page.getByTestId('taxon-genus')).toHaveText('Leptophryne')
+  await nav(page, 'Riwayat')
+
+  // 10. Aplikasi tetap terbuka saat dimuat ulang tanpa internet (service worker + cache Firestore)
   await page.evaluate(() => navigator.serviceWorker.ready)
   await context.setOffline(true)
   await page.goto('/')

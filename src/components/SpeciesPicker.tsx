@@ -1,8 +1,19 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { Check, ChevronDown, PawPrint, Search, Sprout, X } from 'lucide-react'
-import { groupSpecies, KINGDOM_LABEL, searchSpecies, SPECIES, type Kingdom, type Species } from '../data/species'
+import { Check, ChevronDown, Mountain, PawPrint, Search, Sprout, X } from 'lucide-react'
+import { AREAS, groupSpecies, KINGDOM_LABEL, searchSpecies, SPECIES, speciesInArea, type Kingdom, type Species } from '../data/species'
 
 type Tab = 'all' | Kingdom
+
+const AREA_KEY = 'klikshot:speciesArea'
+
+function readArea(): string {
+  try {
+    const v = localStorage.getItem(AREA_KEY) ?? ''
+    return AREAS.some((a) => a.id === v) ? v : ''
+  } catch {
+    return ''
+  }
+}
 
 export function KingdomIcon({ kingdom, className = 'size-4' }: { kingdom: Kingdom; className?: string }) {
   return kingdom === 'Animalia' ? <PawPrint className={className} aria-hidden /> : <Sprout className={className} aria-hidden />
@@ -12,13 +23,26 @@ export function SpeciesPicker({ value, onChange }: { value: Species | null; onCh
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
   const [tab, setTab] = useState<Tab>('all')
+  const [area, setArea] = useState(readArea)
   const inputRef = useRef<HTMLInputElement>(null)
   const listId = useId()
 
   const groups = useMemo(() => {
-    const base = tab === 'all' ? SPECIES : SPECIES.filter((s) => s.taxonomy.kingdom === tab)
+    const byKingdom = tab === 'all' ? SPECIES : SPECIES.filter((s) => s.taxonomy.kingdom === tab)
+    const base = area ? speciesInArea(area, byKingdom) : byKingdom
     return groupSpecies(searchSpecies(q, base))
-  }, [q, tab])
+  }, [q, tab, area])
+
+  function chooseArea(id: string) {
+    setArea(id)
+    try {
+      localStorage.setItem(AREA_KEY, id)
+    } catch {
+      /* abaikan */
+    }
+  }
+
+  const activeArea = AREAS.find((a) => a.id === area)
 
   useEffect(() => {
     if (!open) return
@@ -77,7 +101,7 @@ export function SpeciesPicker({ value, onChange }: { value: Species | null; onCh
             onClick={(e) => e.stopPropagation()}
             className="sheet-in flex max-h-[85dvh] w-full max-w-lg flex-col rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
           >
-            <div className="flex items-center gap-2 border-b border-sand-200 p-3">
+            <div className="flex shrink-0 items-center gap-2 border-b border-sand-200 p-3">
               <div className="flex flex-1 items-center gap-2 rounded-xl bg-sand-100 px-3">
                 <Search className="size-4 text-ink-500" aria-hidden />
                 <input
@@ -93,7 +117,7 @@ export function SpeciesPicker({ value, onChange }: { value: Species | null; onCh
                 <X className="size-5" />
               </button>
             </div>
-            <div className="flex gap-2 px-3 pt-3" role="tablist" aria-label="Kelompok">
+            <div className="flex shrink-0 gap-2 px-3 pt-3" role="tablist" aria-label="Kelompok">
               {(['all', 'Animalia', 'Plantae'] as Tab[]).map((t) => (
                 <button
                   key={t}
@@ -107,6 +131,30 @@ export function SpeciesPicker({ value, onChange }: { value: Species | null; onCh
                 </button>
               ))}
             </div>
+            <div className="flex shrink-0 gap-2 overflow-x-auto px-3 pt-2 pb-1" role="group" aria-label="Kawasan">
+              <button
+                type="button"
+                aria-pressed={!area}
+                onClick={() => chooseArea('')}
+                className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition ${!area ? 'bg-forest-100 text-forest-800 ring-1 ring-forest-300' : 'bg-white text-ink-700 ring-1 ring-sand-200 hover:bg-sand-100'}`}
+              >
+                Semua kawasan
+              </button>
+              {AREAS.map((a) => (
+                <button
+                  key={a.id}
+                  type="button"
+                  aria-pressed={area === a.id}
+                  onClick={() => chooseArea(a.id)}
+                  className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${area === a.id ? 'bg-forest-100 text-forest-800 ring-1 ring-forest-300' : 'bg-white text-ink-700 ring-1 ring-sand-200 hover:bg-sand-100'}`}
+                >
+                  <Mountain className="size-3.5" aria-hidden />
+                  {a.shortName}
+                  <span className="text-ink-500">{a.speciesIds.length}</span>
+                </button>
+              ))}
+            </div>
+            {activeArea && <p className="shrink-0 px-4 pt-1 text-xs text-ink-500">Jenis yang tercatat di {activeArea.name}.</p>}
             <div id={listId} role="listbox" aria-label="Daftar jenis" className="flex-1 overflow-y-auto overscroll-contain p-3">
               {groups.length === 0 && <p className="p-6 text-center text-sm text-ink-500">Tidak ada jenis yang cocok dengan “{q}”.</p>}
               {groups.map((k) => (

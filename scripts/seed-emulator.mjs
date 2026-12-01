@@ -13,7 +13,9 @@ const byId = Object.fromEntries(SPECIES.map((s) => [s.id, s]))
 const SPOTS = [
   { name: 'TN Komodo, Pulau Rinca', lat: -8.65, lng: 119.72, cat: 'savana', species: ['komodo', 'rusa-timor', 'kakatua-jambul-kuning', 'monyet-ekor-panjang'] },
   { name: 'TN Komodo, Pink Beach', lat: -8.598, lng: 119.517, cat: 'laut', species: ['pari-manta', 'penyu-hijau', 'ikan-badut'] },
-  { name: 'TN Gunung Gede Pangrango', lat: -6.78, lng: 106.98, cat: 'gunung', species: ['elang-jawa', 'owa-jawa', 'edelweis-jawa', 'paku-tiang', 'kantong-semar', 'lutung-jawa'] },
+  { name: 'TN Gunung Gede Pangrango, Alun-alun Suryakencana', lat: -6.785, lng: 106.99, cat: 'gunung', species: ['edelweis-jawa', 'cantigi-gunung', 'elang-jawa', 'puyuh-gonggong-jawa'] },
+  { name: 'TN Gunung Gede Pangrango, Curug Cibeureum', lat: -6.745, lng: 106.99, cat: 'hutan', species: ['surili', 'owa-jawa', 'lutung-jawa', 'luntur-jawa', 'kodok-merah', 'katak-tanduk-jawa', 'rasamala', 'puspa', 'paku-tiang', 'paku-sarang-burung'] },
+  { name: 'TN Gunung Gede Pangrango, Bodogol', lat: -6.775, lng: 106.86, cat: 'hutan', species: ['kukang-jawa', 'jelarang-hitam', 'kijang', 'saninten', 'jamuju', 'takur-bututut'] },
   { name: 'Kebun Raya Bogor', lat: -6.5976, lng: 106.7996, cat: 'kebun-raya', species: ['bunga-bangkai', 'anggrek-bulan', 'teratai', 'kalong-besar', 'beringin', 'pakis-haji'] },
   { name: 'TN Tanjung Puting', lat: -2.75, lng: 111.95, cat: 'hutan', species: ['orangutan-kalimantan', 'bekantan', 'ulin', 'meranti-merah', 'rangkong-badak', 'kantong-semar'] },
   { name: 'TN Bunaken', lat: 1.62, lng: 124.76, cat: 'laut', species: ['ikan-badut', 'bintang-laut-biru', 'penyu-hijau', 'lamun-tropika'] },

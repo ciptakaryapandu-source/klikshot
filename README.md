@@ -12,7 +12,7 @@ tersimpan di **Firebase**, tetap bisa dipakai **offline**, dan tersinkron otomat
 |---|---|
 | Daftar/masuk Google | Firebase Authentication (Google). Pengguna baru memilih **username** unik (sekali, tidak dapat diubah). |
 | Potret temuan | Kamera langsung (`capture`) atau galeri. Foto dikompres di perangkat (≤ ~700 KB) + thumbnail. Lokasi & waktu dibaca dari EXIF foto galeri bila ada. |
-| Dropdown jenis | 62 jenis flora & fauna Indonesia, dikelompokkan & bisa dicari. Memilih jenis mengisi taksonomi otomatis (`src/data/species.ts`). |
+| Dropdown jenis | 85 jenis flora & fauna Indonesia (termasuk 28 jenis **TN Gunung Gede Pangrango**), dikelompokkan, bisa dicari, dan bisa difilter per kawasan. Memilih jenis mengisi taksonomi otomatis (`src/data/species.ts`). |
 | Lokasi | GPS perangkat (bekerja tanpa internet), dapat disesuaikan dengan ketuk/geser penanda di peta. Kategori lokasi (hutan, pantai, laut, mangrove, …) + nama destinasi. |
 | Offline & sinkron otomatis | Cache persisten Firestore (IndexedDB) + service worker (Workbox). Observasi saat offline masuk antrean dan dikirim otomatis begitu online; status tampil di kanan atas & pada kartu (“Belum tersinkron”). |
 | Peta temuan | Leaflet + OpenStreetMap, klaster penanda, filter *semua pengunjung / temuan saya*, fauna/flora, kategori lokasi. Ubin peta yang pernah dibuka di-cache untuk offline. |
@@ -115,4 +115,7 @@ Tambahkan satu baris di `FAUNA` atau `FLORA` pada `src/data/species.ts`:
 ['id-unik', 'Nama Umum', 'Genus spesies', 'Kelompok', 'Filum', 'Kelas', 'Ordo', 'Famili', 'Genus'],
 ```
 
-`npm test` memeriksa id unik, taksonomi lengkap, dan kecocokan genus dengan nama ilmiah.
+Agar jenis muncul di filter kawasan (mis. *TN Gede Pangrango*), tambahkan id-nya ke `speciesIds` kawasan
+terkait di `AREAS`, atau tambahkan kawasan baru di sana.
+
+`npm test` memeriksa id unik, taksonomi lengkap, kecocokan genus dengan nama ilmiah, dan id jenis di setiap kawasan.

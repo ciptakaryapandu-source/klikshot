@@ -67,6 +67,23 @@ const FAUNA: Row[] = [
   // Serangga
   ['kupu-kupu-raja-helena', 'Kupu-kupu Raja Helena', 'Troides helena', 'Serangga', 'Arthropoda', 'Insecta', 'Lepidoptera', 'Papilionidae', 'Troides'],
   ['ngengat-atlas', 'Ngengat Atlas (Kupu Gajah)', 'Attacus atlas', 'Serangga', 'Arthropoda', 'Insecta', 'Lepidoptera', 'Saturniidae', 'Attacus'],
+
+  // TN Gunung Gede Pangrango (Jawa Barat)
+  ['macan-tutul-jawa', 'Macan Tutul Jawa', 'Panthera pardus melas', 'Mamalia', 'Chordata', 'Mammalia', 'Carnivora', 'Felidae', 'Panthera'],
+  ['kucing-hutan', 'Kucing Hutan (Kucing Kuwuk)', 'Prionailurus bengalensis', 'Mamalia', 'Chordata', 'Mammalia', 'Carnivora', 'Felidae', 'Prionailurus'],
+  ['surili', 'Surili', 'Presbytis comata', 'Mamalia', 'Chordata', 'Mammalia', 'Primates', 'Cercopithecidae', 'Presbytis'],
+  ['kukang-jawa', 'Kukang Jawa', 'Nycticebus javanicus', 'Mamalia', 'Chordata', 'Mammalia', 'Primates', 'Lorisidae', 'Nycticebus'],
+  ['kijang', 'Kijang', 'Muntiacus muntjak', 'Mamalia', 'Chordata', 'Mammalia', 'Artiodactyla', 'Cervidae', 'Muntiacus'],
+  ['landak-jawa', 'Landak Jawa', 'Hystrix javanica', 'Mamalia', 'Chordata', 'Mammalia', 'Rodentia', 'Hystricidae', 'Hystrix'],
+  ['jelarang-hitam', 'Jelarang Hitam', 'Ratufa bicolor', 'Mamalia', 'Chordata', 'Mammalia', 'Rodentia', 'Sciuridae', 'Ratufa'],
+  ['luntur-jawa', 'Luntur Jawa', 'Apalharpactes reinwardtii', 'Burung', 'Chordata', 'Aves', 'Trogoniformes', 'Trogonidae', 'Apalharpactes'],
+  ['ciung-mungkal-jawa', 'Ciung-mungkal Jawa', 'Cochoa azurea', 'Burung', 'Chordata', 'Aves', 'Passeriformes', 'Turdidae', 'Cochoa'],
+  ['celepuk-jawa', 'Celepuk Jawa', 'Otus angelinae', 'Burung', 'Chordata', 'Aves', 'Strigiformes', 'Strigidae', 'Otus'],
+  ['puyuh-gonggong-jawa', 'Puyuh-gonggong Jawa', 'Arborophila javanica', 'Burung', 'Chordata', 'Aves', 'Galliformes', 'Phasianidae', 'Arborophila'],
+  ['takur-bututut', 'Takur Bututut', 'Psilopogon corvinus', 'Burung', 'Chordata', 'Aves', 'Piciformes', 'Megalaimidae', 'Psilopogon'],
+  ['kodok-merah', 'Kodok Merah', 'Leptophryne cruentata', 'Amfibi', 'Chordata', 'Amphibia', 'Anura', 'Bufonidae', 'Leptophryne'],
+  ['katak-tanduk-jawa', 'Katak Tanduk Jawa', 'Megophrys montana', 'Amfibi', 'Chordata', 'Amphibia', 'Anura', 'Megophryidae', 'Megophrys'],
+  ['katak-pohon-mutiara', 'Katak Pohon Mutiara', 'Rhacophorus margaritifer', 'Amfibi', 'Chordata', 'Amphibia', 'Anura', 'Rhacophoridae', 'Rhacophorus'],
 ]
 
 const FLORA: Row[] = [
@@ -110,6 +127,16 @@ const FLORA: Row[] = [
   ['pakis-haji', 'Pakis Haji', 'Cycas rumphii', 'Paku, Sikas & Lumut', 'Tracheophyta', 'Cycadopsida', 'Cycadales', 'Cycadaceae', 'Cycas'],
   ['paku-tiang', 'Paku Tiang', 'Cyathea contaminans', 'Paku, Sikas & Lumut', 'Tracheophyta', 'Polypodiopsida', 'Cyatheales', 'Cyatheaceae', 'Cyathea'],
   ['lumut-gambut', 'Lumut Gambut', 'Sphagnum cuspidatum', 'Paku, Sikas & Lumut', 'Bryophyta', 'Sphagnopsida', 'Sphagnales', 'Sphagnaceae', 'Sphagnum'],
+
+  // TN Gunung Gede Pangrango (Jawa Barat)
+  ['rasamala', 'Rasamala', 'Altingia excelsa', 'Pohon', 'Tracheophyta', 'Magnoliopsida', 'Saxifragales', 'Altingiaceae', 'Altingia'],
+  ['puspa', 'Puspa', 'Schima wallichii', 'Pohon', 'Tracheophyta', 'Magnoliopsida', 'Ericales', 'Theaceae', 'Schima'],
+  ['saninten', 'Saninten', 'Castanopsis argentea', 'Pohon', 'Tracheophyta', 'Magnoliopsida', 'Fagales', 'Fagaceae', 'Castanopsis'],
+  ['jamuju', 'Jamuju', 'Dacrycarpus imbricatus', 'Pohon', 'Tracheophyta', 'Pinopsida', 'Pinales', 'Podocarpaceae', 'Dacrycarpus'],
+  ['cantigi-gunung', 'Cantigi Gunung', 'Vaccinium varingiifolium', 'Semak Pegunungan', 'Tracheophyta', 'Magnoliopsida', 'Ericales', 'Ericaceae', 'Vaccinium'],
+  ['kantong-semar-gunung', 'Kantong Semar Gunung', 'Nepenthes gymnamphora', 'Bunga Ikonik', 'Tracheophyta', 'Magnoliopsida', 'Caryophyllales', 'Nepenthaceae', 'Nepenthes'],
+  ['padma-rochussen', 'Padma Rochussen', 'Rafflesia rochussenii', 'Bunga Ikonik', 'Tracheophyta', 'Magnoliopsida', 'Malpighiales', 'Rafflesiaceae', 'Rafflesia'],
+  ['paku-sarang-burung', 'Paku Sarang Burung', 'Asplenium nidus', 'Paku, Sikas & Lumut', 'Tracheophyta', 'Polypodiopsida', 'Polypodiales', 'Aspleniaceae', 'Asplenium'],
 ]
 
 function toSpecies(kingdom: Kingdom) {
@@ -128,6 +155,38 @@ const BY_ID = new Map(SPECIES.map((s) => [s.id, s]))
 
 export function getSpecies(id: string): Species | undefined {
   return BY_ID.get(id)
+}
+
+/** Kawasan konservasi/wisata beserta jenis yang tercatat di sana (untuk filter cepat di dropdown). */
+export interface Area {
+  id: string
+  name: string
+  shortName: string
+  speciesIds: string[]
+}
+
+export const AREAS: Area[] = [
+  {
+    id: 'tnggp',
+    name: 'Taman Nasional Gunung Gede Pangrango',
+    shortName: 'TN Gede Pangrango',
+    speciesIds: [
+      // Fauna
+      'macan-tutul-jawa', 'kucing-hutan', 'owa-jawa', 'surili', 'lutung-jawa', 'kukang-jawa', 'kijang', 'landak-jawa',
+      'jelarang-hitam', 'elang-jawa', 'luntur-jawa', 'ciung-mungkal-jawa', 'celepuk-jawa', 'puyuh-gonggong-jawa',
+      'takur-bututut', 'kodok-merah', 'katak-tanduk-jawa', 'katak-pohon-mutiara',
+      // Flora
+      'rasamala', 'puspa', 'saninten', 'jamuju', 'edelweis-jawa', 'cantigi-gunung', 'kantong-semar-gunung',
+      'padma-rochussen', 'paku-tiang', 'paku-sarang-burung',
+    ],
+  },
+]
+
+export function speciesInArea(areaId: string, list: Species[] = SPECIES): Species[] {
+  const area = AREAS.find((a) => a.id === areaId)
+  if (!area) return list
+  const ids = new Set(area.speciesIds)
+  return list.filter((s) => ids.has(s.id))
 }
 
 export const KINGDOM_LABEL: Record<Kingdom, string> = {

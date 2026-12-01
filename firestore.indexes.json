@@ -1,0 +1,15 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "observations",
+      "fieldPath": "thumbnail",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "observationPhotos",
+      "fieldPath": "dataUrl",
+      "indexes": []
+    }
+  ]
+}

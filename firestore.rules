@@ -1,0 +1,85 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isUser(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function validObservation(d) {
+      return d.keys().hasAll(['userId', 'username', 'speciesId', 'commonName', 'scientificName', 'kingdom',
+                              'taxonomy', 'count', 'thumbnail', 'locationCategory', 'observedAt'])
+        && d.kingdom in ['Animalia', 'Plantae']
+        && d.taxonomy.kingdom == d.kingdom
+        && d.speciesId is string && d.speciesId.size() <= 80
+        && d.commonName is string && d.commonName.size() <= 120
+        && d.scientificName is string && d.scientificName.size() <= 120
+        && d.count is int && d.count >= 1 && d.count <= 100000
+        && d.thumbnail is string && d.thumbnail.size() < 150000
+        && d.locationCategory is string && d.locationCategory.size() <= 40
+        && d.get('locationName', '') is string && d.get('locationName', '').size() <= 120
+        && d.get('notes', '') is string && d.get('notes', '').size() <= 1000
+        && d.observedAt is timestamp
+        && d.observedAt < request.time + duration.value(1, 'd')
+        && (d.get('location', null) == null
+            || (d.location.lat is number && d.location.lng is number
+                && d.location.lat >= -90 && d.location.lat <= 90
+                && d.location.lng >= -180 && d.location.lng <= 180))
+        && d.username == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.username;
+    }
+
+    // Profil pengguna: dibuat sekali bersama klaim username (dalam satu transaksi).
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if isUser(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.username is string
+        && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == uid;
+      // Username tidak dapat diubah.
+      allow update: if isUser(uid) && request.resource.data.username == resource.data.username
+        && request.resource.data.uid == resource.data.uid;
+      allow delete: if false;
+    }
+
+    // Indeks keunikan username.
+    match /usernames/{name} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && name.matches('^[a-z0-9_.]{3,20}$')
+        && request.resource.data.uid == request.auth.uid
+        && !exists(/databases/$(database)/documents/users/$(request.auth.uid));
+      allow update, delete: if false;
+    }
+
+    // Observasi dapat dilihat semua pengunjung yang login (peta & dasbor komunitas),
+    // tetapi hanya dapat dibuat/diubah/dihapus oleh pemiliknya.
+    match /observations/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && validObservation(request.resource.data);
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId
+        && validObservation(request.resource.data);
+      allow delete: if signedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Foto resolusi penuh disimpan terpisah agar daftar riwayat tetap ringan.
+    match /observationPhotos/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.dataUrl is string
+        && request.resource.data.dataUrl.matches('^data:image/jpeg;base64,.*')
+        && request.resource.data.dataUrl.size() < 1000000;
+      allow delete: if signedIn() && resource.data.userId == request.auth.uid;
+      allow update: if false;
+    }
+  }
+}

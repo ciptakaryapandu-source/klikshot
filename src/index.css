@@ -1,0 +1,126 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+
+  --color-forest-50: #effaf1;
+  --color-forest-100: #d8f2dd;
+  --color-forest-200: #b2e4be;
+  --color-forest-300: #80cf96;
+  --color-forest-400: #4cb26c;
+  --color-forest-500: #2b9450;
+  --color-forest-600: #1e773f;
+  --color-forest-700: #1a5f35;
+  --color-forest-800: #14532d;
+  --color-forest-900: #0f3d22;
+
+  --color-sand-50: #fbfaf5;
+  --color-sand-100: #f6f4ec;
+  --color-sand-200: #ebe6d6;
+  --color-sand-300: #d9d1b8;
+
+  --color-ink-900: #1c2520;
+  --color-ink-700: #3e4a43;
+  --color-ink-500: #66736b;
+  --color-ink-300: #a7b1aa;
+
+  /* Warna seri grafik (tervalidasi buta warna): Fauna = oranye, Flora = hijau toska */
+  --color-fauna: #f47230;
+  --color-flora: #00b894;
+  --color-fauna-soft: #fdebe1;
+  --color-flora-soft: #d9f5ee;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  background: var(--color-sand-100);
+  color: var(--color-ink-900);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-sans);
+  min-height: 100dvh;
+}
+
+.sci {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+}
+
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+}
+
+.toast-in {
+  animation: toast-in 220ms ease-out;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.sheet-in {
+  animation: sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-in,
+  .sheet-in {
+    animation: none;
+  }
+}
+
+/* Leaflet */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: var(--color-sand-200);
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 16px;
+  padding: 0;
+  overflow: hidden;
+}
+.leaflet-popup-content {
+  margin: 0;
+  width: 220px !important;
+}
+.ks-pin {
+  background: none;
+  border: none;
+}
+.leaflet-container .marker-cluster-small,
+.leaflet-container .marker-cluster-medium,
+.leaflet-container .marker-cluster-large {
+  background-color: rgb(20 83 45 / 0.25);
+}
+.leaflet-container .marker-cluster-small div,
+.leaflet-container .marker-cluster-medium div,
+.leaflet-container .marker-cluster-large div {
+  background-color: #14532d;
+  color: #fff;
+  font-weight: 700;
+}
+
+input[type='date']::-webkit-calendar-picker-indicator {
+  opacity: 0.6;
+}
+
+/* Kontrol zoom & atribusi OSM di atas navigasi bawah */
+.ks-map .leaflet-bottom {
+  margin-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
